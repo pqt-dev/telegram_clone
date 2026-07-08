@@ -34,7 +34,6 @@ class _CallsView extends StatelessWidget {
     return Scaffold(
       appBar: AppBarView(
         title: 'Calls',
-        canBack: false,
         actions: [
           IconButton(
             icon: Icon(AppPlatform.isIOS ? CupertinoIcons.phone : Icons.phone_outlined),

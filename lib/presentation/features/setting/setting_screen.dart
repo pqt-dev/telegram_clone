@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 import '../../../core/di/injection.dart';
 import '../../../domain/repositories/auth/auth_repository.dart';
@@ -11,9 +10,7 @@ import '../../../generated/locale_keys.g.dart';
 import '../../core/dialogs/app_dialog.dart';
 import '../../core/platform/app_platform.dart';
 import '../../core/widgets/app_action_sheet.dart';
-import '../../core/widgets/app_avatar.dart';
 import '../../core/widgets/app_bar_view.dart';
-import '../../core/widgets/app_loader.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/theme_cubit.dart';
@@ -45,11 +42,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final user = Supabase.instance.client.auth.currentUser;
-    final displayName =
-        user?.userMetadata?['display_name'] as String? ?? 'User';
-    final avatarUrl = user?.userMetadata?['avatar_url'] as String?;
-    final phone = user?.phone ?? '';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocListener<AuthCubit, AuthState>(
@@ -67,108 +59,6 @@ class _SettingScreenState extends State<SettingScreen> {
         appBar: AppBarView(title: LocaleKeys.setting.tr(), canBack: false),
         body: ListView(
           children: [
-            // ── Profile header ──────────────────────────────────────
-            BlocBuilder<AuthCubit, AuthState>(
-              builder: (context, state) {
-                final isUploading = state is AuthLoading;
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  leading: GestureDetector(
-                    onTap: isUploading
-                        ? null
-                        : () => context.push(AppRoutes.editProfile),
-                    child: Stack(
-                      children: [
-                        AppAvatar(
-                          name: displayName,
-                          imageUrl: avatarUrl,
-                          size: 72,
-                        ),
-                        if (isUploading)
-                          Positioned.fill(
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                color: Colors.black38,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Center(
-                                child: AppLoader(size: 24, strokeWidth: 2, color: Colors.white),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  title: Text(
-                    displayName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (phone.isNotEmpty)
-                        Text(
-                          phone,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppColors.secondaryText,
-                          ),
-                        ),
-                    ],
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(
-                      Icons.qr_code,
-                      color: AppColors.telegramBlue,
-                    ),
-                    onPressed: () {},
-                  ),
-                  onTap: isUploading
-                      ? null
-                      : () => context.push(AppRoutes.editProfile),
-                );
-              },
-            ),
-
-            // ── Quick action row ─────────────────────────────────────
-            Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isDark
-                        ? AppColors.darkSecondaryBackground
-                        : AppColors.lightDivider,
-                  ),
-                ),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-                children: [
-                  _QuickAction(
-                    icon: Icons.star_outline,
-                    label: 'Saved',
-                    onTap: () {},
-                  ),
-                  _QuickAction(
-                    icon: Icons.notifications_outlined,
-                    label: 'Notifications',
-                    onTap: () {},
-                  ),
-                  _QuickAction(
-                    icon: Icons.call_outlined,
-                    label: 'Calls',
-                    onTap: () {},
-                  ),
-                ],
-              ),
-            ),
-
             // ── Section 1 ────────────────────────────────────────────
             _SettingItem(
               icon: Icons.notifications_outlined,
@@ -331,41 +221,6 @@ class _SettingScreenState extends State<SettingScreen> {
           await getIt<AuthRepository>().signOut();
           if (context.mounted) context.go(AppRoutes.phone);
         },
-      ),
-    );
-  }
-}
-
-class _QuickAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: AppColors.telegramBlue, size: 26),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.telegramBlue,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

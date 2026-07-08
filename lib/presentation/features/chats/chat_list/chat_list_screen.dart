@@ -73,6 +73,7 @@ class _ChatListViewState extends State<_ChatListView> {
   Widget build(BuildContext context) {
     final currentUserId =
         Supabase.instance.client.auth.currentUser?.id ?? '';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final rawAppBar = AppBar(
       backgroundColor: AppColors.telegramBlue.withValues(alpha: 0.72),
@@ -127,6 +128,32 @@ class _ChatListViewState extends State<_ChatListView> {
               color: AppColors.white,
             ),
             onPressed: () => _showNewChatSheet(context),
+          ),
+          PopupMenuButton<void>(
+            icon: Icon(
+              AppPlatform.isIOS ? CupertinoIcons.ellipsis_circle : Icons.more_vert,
+              color: AppColors.white,
+            ),
+            color: isDark ? AppColors.darkSecondaryBackground : AppColors.lightSecondaryBackground,
+            itemBuilder: (context) => [
+              PopupMenuItem<void>(
+                onTap: () => context.push(AppRoutes.calls),
+                child: Row(
+                  children: [
+                    Icon(
+                      AppPlatform.isIOS ? CupertinoIcons.phone : Icons.call_outlined,
+                      color: isDark ? AppColors.white : AppColors.primaryText,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Calls',
+                      style: TextStyle(color: isDark ? AppColors.white : AppColors.primaryText),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ],
