@@ -11,8 +11,11 @@ class AppRoutes {
   // Main tabs
   static const chats = '/chats';
   static const contacts = '/contacts';
-  static const calls = '/calls';
   static const settings = '/settings';
+  static const profile = '/profile';
+
+  // Reached from the Chats overflow menu, not a bottom tab.
+  static const calls = '/calls';
 
   // Chat
   static const chatRoom = '/chats/:conversationId';
